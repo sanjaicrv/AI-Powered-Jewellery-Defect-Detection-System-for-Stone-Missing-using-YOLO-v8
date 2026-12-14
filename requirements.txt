@@ -1,18 +1,17 @@
 # Core Deep Learning
-torch
-torchvision
-torchaudio
+torch==2.6.0
+torchvision==0.21.0
 
 # YOLOv8 Model
-ultralytics
+ultralytics==8.3.228
 
 # Computer Vision & Image Processing
-opencv-python
-pillow
+opencv-python==4.11.0.86
+pillow>=11,<13
 
 # Data Science & Visualization
-numpy
-pandas
+numpy==1.26.4
+pandas>=2,<3
 matplotlib
 seaborn
 scipy
@@ -20,3 +19,6 @@ scipy
 # Utilities
 pyyaml
 tqdm
+qrcode
+cryptography
+reportlab

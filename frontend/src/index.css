@@ -1,0 +1,220 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #FAFBFC;
+    color: #111827;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* ========================================================= */
+/* GLOBAL UNIFIED DESIGN SYSTEM TOKENS                       */
+/* Required by LoginPage, RegisterPage, and shared UI        */
+/* ========================================================= */
+@layer components {
+
+  /* ── Typography Tokens ── */
+  .token-display-hero {
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #111827;
+  }
+
+  .token-hero-subtitle {
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: #6B7280;
+  }
+
+  .token-page-heading {
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: #111827;
+  }
+
+  .token-section-heading {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #111827;
+  }
+
+  .token-card-heading {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #111827;
+  }
+
+  .token-body-text {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.7;
+    color: #6B7280;
+  }
+
+  .token-nav-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: #111827;
+  }
+
+  .token-supporting-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: #6B7280;
+  }
+
+  .token-caption {
+    font-size: 14px;
+    font-weight: 500;
+    color: #6B7280;
+  }
+
+  .token-footer-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: #6B7280;
+  }
+
+  /* ── Button Tokens ── */
+  .token-btn-primary {
+    height: 56px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    padding-left: 24px;
+    padding-right: 24px;
+    background-image: linear-gradient(135deg, #4F46E5, #2563EB);
+    color: #FFFFFF;
+    border: none;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .token-btn-primary:hover:not(:disabled) {
+    background-image: linear-gradient(135deg, #4338CA, #1D4ED8);
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .token-btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
+  }
+
+  .token-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .token-btn-secondary {
+    height: 56px;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    padding-left: 24px;
+    padding-right: 24px;
+    background-color: #FFFFFF;
+    border: 1.5px solid #E5E7EB;
+    color: #111827;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .token-btn-secondary:hover:not(:disabled) {
+    background-color: #F8FAFC;
+    border-color: #CBD5E1;
+    transform: translateY(-1px);
+  }
+
+  /* ── Input Tokens ── */
+  .token-input-field {
+    height: 56px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 500;
+    background-color: #F8FAFC;
+    border: 1.5px solid #E5E7EB;
+    color: #111827;
+    outline: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    padding-right: 16px;
+  }
+
+  .token-input-field:focus {
+    background-color: #FFFFFF;
+    border-color: #4F46E5;
+    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+  }
+
+  .token-input-field::placeholder {
+    color: #9CA3AF;
+    font-weight: 400;
+  }
+
+  .token-input-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    letter-spacing: 0.01em;
+  }
+
+  /* ── Card Token ── */
+  .token-card-surface {
+    background-color: #FFFFFF;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 28px;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.04),
+      0 20px 60px -10px rgba(15, 23, 42, 0.10);
+  }
+}
+
+/* ── Custom Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAFBFC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E5E7EB;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #CBD5E1;
+}

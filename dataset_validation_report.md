@@ -1,47 +1,17 @@
-# Dataset Validation Report
-**Dataset Location**: `D:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8`
+# Dataset validation report
 
-## Configurations in `data.yaml`
-- **path**: d:/Final year project/Anomaly Detection in Jewellery.v1i.yolov8
-- **train**: train/images
-- **val**: valid/images
-- **test**: test/images
-- **nc**: 1
-- **names**: ['missing gem']
-- **roboflow**: {'workspace': 'sanjais-workspace-m5pnm', 'project': 'anomaly-detection-in-jewellery-b1zdj', 'version': 1, 'license': 'CC BY 4.0', 'url': 'https://app.roboflow.com/sanjais-workspace-m5pnm/anomaly-detection-in-jewellery-b1zdj/1'}
+Class 0 is `missing gem`. Paths are relative to `data.yaml`.
 
-### Verification of Split: `train`
-- **Images folder**: `d:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8\train\images`
-- **Labels folder**: `d:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8\train\labels`
-- Found **537** images and **537** label files.
-- **Validation Summary for Split `train`**:
-  - Corrupted Images: `0`
-  - Empty Label Files: `1`
-  - Duplicate Images: `0`
-  - Invalid Bounding Boxes: `0`
-  - Class Mismatches: `0`
-  - Auto-fixed Bounding Boxes: `0`
+| Split | Images | Labels | Empty | Valid boxes | Image sizes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| train | 537 | 537 | 1 | 853 | {'640x640': 537} |
+| val | 34 | 34 | 0 | 37 | {'640x640': 34} |
+| test | 100 | 100 | 1 | 155 | {'640x640': 100} |
 
-### Verification of Split: `val`
-- **Images folder**: `d:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8\valid\images`
-- **Labels folder**: `d:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8\valid\labels`
-- Found **34** images and **34** label files.
-- **Validation Summary for Split `val`**:
-  - Corrupted Images: `0`
-  - Empty Label Files: `0`
-  - Duplicate Images: `0`
-  - Invalid Bounding Boxes: `0`
-  - Class Mismatches: `0`
-  - Auto-fixed Bounding Boxes: `0`
+Roboflow source stems shared across splits - 8.
+This checks filename overlap and exact file hashes, not visual similarity.
 
-### Verification of Split: `test`
-- **Images folder**: `d:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8\test\images`
-- **Labels folder**: `d:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8\test\labels`
-- Found **100** images and **100** label files.
-- **Validation Summary for Split `test`**:
-  - Corrupted Images: `0`
-  - Empty Label Files: `1`
-  - Duplicate Images: `0`
-  - Invalid Bounding Boxes: `0`
-  - Class Mismatches: `0`
-  - Auto-fixed Bounding Boxes: `0`
+train background candidate `el6-2_jpg.rf.f753e30dda48919038e0e9d988644a4f.txt`
+test background candidate `el96-2_jpg.rf.9636b8de00ddfc2df040f53d5ef158c3.txt`
+
+## Errors (0)

@@ -1,4 +1,4 @@
-path: d:/Final year project/Anomaly Detection in Jewellery.v1i.yolov8
+# Resolve all splits relative to this YAML file.
 train: train/images
 val: valid/images
 test: test/images

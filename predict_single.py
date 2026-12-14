@@ -2,8 +2,7 @@ import os
 import sys
 import argparse
 import cv2
-from PIL import Image
-from ultralytics import YOLO
+from pipeline import DEVICE, ROOT, load_detector
 
 def main():
     parser = argparse.ArgumentParser(description="Test single jewellery image with trained YOLOv8 model")
@@ -37,16 +36,18 @@ def main():
         sys.exit(1)
 
     print(f"Loading YOLOv8 model from {model_path}...")
-    model = YOLO(model_path)
+    model = load_detector(model_path)
+    output = ROOT / args.save_dir
 
     print(f"Running inference on: {image_path} (confidence: {args.conf * 100:.0f}%)...")
     results = model.predict(
         source=image_path,
         conf=args.conf,
         save=True,
-        project=os.path.dirname(os.path.abspath(args.save_dir)),
-        name=os.path.basename(args.save_dir),
-        exist_ok=True,
+        device=DEVICE,
+        project=str(output.parent),
+        name=output.name,
+        exist_ok=False,
         verbose=False
     )
 
@@ -66,9 +67,9 @@ def main():
             b = [round(x) for x in box]
             print(f"   #Defect {idx + 1}: Confidence: {conf * 100:.1f}% | Bounding Box: {b}")
     else:
-        print("  [STATUS]: [✓] QUALITY PASSED (No Missing Gem Anomalies Detected)")
+        print("  No missing gem detected above the confidence threshold.")
 
-    save_path = os.path.join(workspace_dir, args.save_dir, os.path.basename(image_path))
+    save_path = os.path.join(result.save_dir, os.path.basename(image_path))
     print("-" * 55)
     print(f"  Annotated image saved to: {save_path}")
     print("=" * 55 + "\n")

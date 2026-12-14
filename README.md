@@ -1,5 +1,9 @@
 # AI-Powered Jewellery Defect Detection using YOLOv8
 
+For the integrated GemsGuard AI application, use the [Windows startup and test guide](server/README.md).
+Spring serves the React build at http://127.0.0.1:8090/ and owns inspection data.
+The older Python-only preview commands below are independent of this application.
+
 This repository contains the complete implementation for a Computer Vision project focused on detecting jewellery defects (specifically **missing gems** on rings, necklaces, etc.) using the Ultralytics YOLOv8 architecture.
 
 The project is optimized to run locally on a Windows machine with GPU acceleration using an **NVIDIA GeForce GTX 1650 (4GB VRAM)**.
@@ -30,87 +34,76 @@ The dataset was exported via Roboflow in YOLOv8 format:
 ---
 
 ## System Specifications
-Training and testing were conducted under the following setup:
+The original project recorded this setup:
 * **OS**: Windows 11
 * **GPU**: NVIDIA GeForce GTX 1650 (4GB VRAM)
 * **NVIDIA Driver**: 555.97
 * **CUDA Driver**: 12.5 (PyTorch compiled with CUDA 12.4 support)
-* **Python Version**: 3.12 (Python 3.14 was avoided as PyTorch stable wheels are not yet available for it).
+* **Python Version**: 3.12.
 
 ---
 
 ## Installation & Setup
 
-1. **Create Python 3.12 Virtual Environment**:
-   ```powershell
-   # Delete the old venv if it exists
-   Remove-Item -Recurse -Force .\venv
-   
-   # Create new venv using Python 3.12
-   & "C:\Users\SANJAI CRV\AppData\Local\Programs\Python\Python312\python.exe" -m venv venv
-   ```
+See [RECOVERY.md](RECOVERY.md) for the recovered environment and fresh results.
+The figures under **Original model evaluation** below describe the previous machine.
 
-2. **Activate the environment**:
-   * **PowerShell**:
-     ```powershell
-     .\venv\Scripts\Activate.ps1
-     ```
-   * **Command Prompt**:
-     ```cmd
-     .\venv\Scripts\activate.bat
-     ```
+Use 64-bit Python 3.12. On the recovery machine the interpreter is installed for
+the current Windows user. From the project root in PowerShell, skip environment
+creation when `venv` already exists.
 
-3. **Install Dependencies**:
-   Install PyTorch with CUDA 12.4 support:
-   ```powershell
-   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
-   ```
-   Install the remaining packages (including `ultralytics` and data libraries):
-   ```powershell
-   pip install -r requirements.txt
-   ```
+```powershell
+& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv venv
+$py = ".\venv\Scripts\python.exe"
+& $py -m pip install -r requirements-win-cu124.lock --extra-index-url https://download.pytorch.org/whl/cu124
+& $py -m pip check
+```
 
----
+For a different platform use `requirements.txt` with the appropriate PyTorch
+build. Training uses the [official YOLOv8n base checkpoint](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt)
+at the project root. It contains generic COCO classes. Jewellery inference
+requires the separately trained `runs/detect/train/weights/best.pt`.
 
 ## Dataset Validation & Processing
 
-### 1. Polygon-to-Bounding-Box Conversion
-The downloaded Roboflow dataset was annotated using polygon segments (YOLOv8 Segmentation format). To train a standard Object Detection model (`yolov8n.pt`), the annotations were converted into bounding boxes using `restore_and_convert.py`:
-```powershell
-python restore_and_convert.py
-```
-This script reads the original segments from the backup zip file, calculates the bounding box coordinates, and overwrites the text label files in the project.
-
-### 2. Dataset Integrity Check
-To validate the final dataset structure (missing labels, corrupt files, empty annotations, duplicate images, out-of-bounds bounding boxes, and class mismatches), run:
-```powershell
-python validate_dataset.py
-```
-It generates a full validation report at `dataset_validation_report.md`.
-
----
+The checked-in labels are already detection boxes. Run
+`& $py validate_dataset.py` to update the [audit](dataset_validation_report.md).
+The validator never edits labels. Training and evaluation audit the dataset and
+stage copies under `runs/data-*` so old cache files stay untouched.
+Only if importing the original polygon archive, use
+`& $py restore_and_convert.py path\to\archive.zip` and review the new
+`runs/converted` labels separately.
 
 ## Model Training
-The training script [train.py](train.py) uses the YOLOv8 Nano model. It is configured to run on the GPU while maintaining compatibility with 4GB VRAM.
 
-Run training:
-```powershell
-python train.py
-```
-
-### Key Training Hyperparameters:
-* **Model**: YOLOv8 Nano (`yolov8n.pt`)
-* **Image Size**: 640x640 (`imgsz=640`)
-* **Device**: GPU (`device=0`)
-* **Batch Size**: Auto-optimized (`batch=-1`) to maximize the usage of 4GB VRAM
-* **AMP (Mixed Precision)**: `True` (enabled to speed up training and save VRAM)
-* **Dataloader Workers**: `workers=2` (prevents Windows multiprocessing memory leaks)
-* **Early Stopping**: `patience=20` (stops training if validation loss does not improve for 20 epochs)
-* **Cache**: `False`
-
----
+`& $py train.py --batch 4` fine-tunes YOLOv8n at 640 px for up to 100 epochs
+with patience 20, two workers and no RAM image cache. This can take considerable
+GPU time. The GTX 1650 runs in full precision after Ultralytics checks the GPU.
+Omit `--batch` for GPU AutoBatch. New runs use distinct names such as `train2`.
+The script evaluates the new best checkpoint on both validation and test data.
 
 ## Model Evaluation
+
+`& $py evaluate.py` records precision, recall, mAP50, mAP50-95 and timing in
+`runs/detect/evaluate_{val,test}*/metrics.json`. Pass `--weights` to select a
+different trusted one-class checkpoint. The default is the first run's best model.
+
+## Inference (Prediction)
+
+```powershell
+$py = ".\venv\Scripts\python.exe"
+& $py predict_single.py
+& $py predict.py
+& $py live_preview.py sample_jewellery_demo.mp4 --headless
+& $py live_preview.py 0 --headless --frames 10
+```
+
+Omit `--headless` to open the preview and press `q` to quit. Use
+`--weights runs/detect/train2/weights/best.pt` to select a later run.
+The image commands save annotated outputs under `runs/detect`. A negative
+prediction does not certify a piece as defect-free.
+
+### Original model evaluation (historical only)
 Training was completed in **69 epochs** (early stopping triggered as no improvement was observed after epoch 49).
 
 ### Final Validation Metrics:

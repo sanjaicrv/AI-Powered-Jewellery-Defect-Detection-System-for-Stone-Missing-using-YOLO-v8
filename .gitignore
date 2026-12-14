@@ -3,8 +3,12 @@ __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .coverage
+.coverage.*
 htmlcov/
+*.egg-info/
 
 # Virtual Environments
 venv/
@@ -13,8 +17,47 @@ env/
 ENV/
 
 # YOLOv8 & PyTorch
-yolov8*.pt
+*.pt
+*.pth
+*.onnx
+*.engine
 runs/
+*.cache
+
+# Generated reports and local runtime files
+/output/pdf/
+logs/
+*.log
+*.log.*
+*.pid
+/storage/
+*.sqlite
+*.sqlite3
+*.db
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Spring Boot and Maven
+/server/target/
+/server/src/main/resources/application-local.properties
+/server/src/main/resources/application-local.yml
+/server/src/main/resources/application-local.yaml
+
+# React and Vite when checked out as part of this repository
+node_modules/
+/frontend/dist/
+/frontend/dist-ssr/
+/frontend/coverage/
+*.tsbuildinfo
 
 # IDEs and Editors
 .vscode/
@@ -28,3 +71,4 @@ runs/
 # OS Files
 .DS_Store
 Thumbs.db
+Desktop.ini

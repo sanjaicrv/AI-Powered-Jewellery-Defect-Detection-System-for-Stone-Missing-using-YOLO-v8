@@ -1,12 +1,9 @@
-import os
+import argparse
+from pathlib import Path, PurePosixPath
 import zipfile
-import shutil
 
-def restore_and_convert():
-    project_dir = r"d:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8"
-    zip_path = r"d:\Final year project\Anomaly Detection in Jewellery.v1i.yolov8.zip"
-    
-    if not os.path.exists(zip_path):
+def restore_and_convert(zip_path, project_dir):
+    if not zip_path.is_file():
         print(f"Error: Zip file not found at {zip_path}")
         return False
         
@@ -17,6 +14,9 @@ def restore_and_convert():
         # train/labels/xxx.txt, valid/labels/xxx.txt, test/labels/xxx.txt
         all_files = zip_ref.namelist()
         label_files = [f for f in all_files if f.endswith('.txt') and 'labels/' in f]
+        if not label_files:
+            raise ValueError("Archive has no label files")
+        project_dir.mkdir(parents=True, exist_ok=False)
         
         print(f"Found {len(label_files)} label files in zip. Extracting and converting to bounding boxes...")
         
@@ -72,16 +72,20 @@ def restore_and_convert():
                 else:
                     print(f"Skipping unknown format line in {file_in_zip}: '{line}'")
             
-            # Destination path inside workspace
-            dest_path = os.path.join(project_dir, file_in_zip)
-            os.makedirs(os.path.dirname(dest_path), exist_ok=True)
+            # Stage only expected split/labels/*.txt paths in a fresh directory.
+            parts = PurePosixPath(file_in_zip).parts
+            if (len(parts) != 3 or parts[0] not in {"train", "valid", "test"}
+                    or parts[1] != "labels" or "\\" in file_in_zip or ":" in file_in_zip):
+                raise ValueError(f"Unexpected archive path {file_in_zip}")
+            dest_path = project_dir.joinpath(*parts)
+            dest_path.parent.mkdir(parents=True, exist_ok=True)
             
             if new_lines:
-                with open(dest_path, 'w', encoding='utf-8') as df:
+                with open(dest_path, 'x', encoding='utf-8') as df:
                     df.writelines(new_lines)
             else:
                 # If label is empty, write an empty file (meaning background sample)
-                with open(dest_path, 'w', encoding='utf-8') as df:
+                with open(dest_path, 'x', encoding='utf-8') as df:
                     pass
                 empty_count += 1
                 
@@ -92,4 +96,8 @@ def restore_and_convert():
         return True
 
 if __name__ == "__main__":
-    restore_and_convert()
+    parser = argparse.ArgumentParser(description="Stage converted Roboflow labels for review")
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--output", type=Path, default=Path(__file__).resolve().parent / "runs" / "converted")
+    args = parser.parse_args()
+    raise SystemExit(0 if restore_and_convert(args.archive, args.output) else 1)

@@ -44,7 +44,7 @@ Anomaly Detection in Jewellery.v1i.yolov8/
 ├── requirements.txt              # Project dependency list
 │
 ├── restore_and_convert.py        # Python script converting polygon labels to bounding boxes
-├── validate_dataset.py           # Python script to check dataset integrity & auto-fix minor issues
+├── validate_dataset.py           # Python script to audit images and annotations without editing them
 ├── train.py                      # Model training entrypoint script
 ├── predict.py                    # Inference script for testing on test image split
 ├── live_preview.py               # Real-time webcam inference and preview script
@@ -81,40 +81,40 @@ This is a standard virtual environment containing the python executable and proj
 ## 📄 File-by-File Explanation
 
 ### 🛠️ Configuration & Dependencies
-* **[data.yaml](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/data.yaml)**:
+* **[data.yaml](data.yaml)**:
   Defines the dataset path configuration, mapping the directories for training, validation, and testing. It also sets the number of classes (`nc: 1`) and the category name (`['missing gem']`).
-* **[requirements.txt](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/requirements.txt)**:
+* **[requirements.txt](requirements.txt)**:
   Lists the Python libraries needed to run the project. This includes `torch` (PyTorch for deep learning), `ultralytics` (YOLOv8 framework), `opencv-python` (live camera preview / image rendering), `pillow` (image checking), `numpy`, `matplotlib`, and helper libraries.
-* **[.gitignore](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/.gitignore)**:
+* **[.gitignore](.gitignore)**:
   Instructs git to ignore local environment files (like `venv/`), auto-generated run logs (`runs/`), cache files (`.cache`), and heavy binary weight files (`.pt`) so they do not clutter repository commits.
 
 ### ⚙️ Python Scripts
-* **[restore_and_convert.py](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/restore_and_convert.py)**:
-  This script is used because the original Roboflow export annotated objects with polygon coordinates (YOLOv8 segmentation format). Because we are training a standard object detection model, this script extracts label data from the backup ZIP file, calculates the bounding box coordinates (min/max bounding values), formats it for YOLOv8 detection, and saves the corrected `.txt` labels to the dataset folders.
-* **[validate_dataset.py](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/validate_dataset.py)**:
+* **[restore_and_convert.py](restore_and_convert.py)**:
+  This script is used because the original Roboflow export annotated objects with polygon coordinates (YOLOv8 segmentation format). Because we are training a standard object detection model, this script extracts label data from the backup ZIP file, calculates the bounding box coordinates (min/max bounding values), formats it for YOLOv8 detection, and saves the corrected `.txt` labels to a new staging directory.
+* **[validate_dataset.py](validate_dataset.py)**:
   Validates image integrity and label formats. It checks for:
   1. Corrupt image files.
-  2. Duplicate images (via MD5 hashing).
-  3. Bounding box coordinates out of bounds (and automatically clips values between 0.0 and 1.0).
+  2. Duplicate images (via SHA-256 hashing).
+  3. Bounding box coordinates out of bounds.
   4. Class IDs that do not match the dataset config.
-  5. Label files that exist without matching images (orphaned annotations), which it automatically deletes to prevent training errors.
-* **[train.py](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/train.py)**:
-  The entry point for training the YOLOv8 model. It checks for GPU availability, loads the pre-trained weights (`yolov8n.pt`), configures specific hyperparameters optimized for a 4GB VRAM GPU (like early stopping `patience=20`, `workers=2` to prevent Windows multi-processing bugs, and `amp=True` mixed precision), trains the model, and runs a validation script at the end.
-* **[predict.py](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/predict.py)**:
+  5. Label files that exist without matching images (orphaned annotations) and images without labels.
+* **[train.py](train.py)**:
+  The entry point for training the YOLOv8 model. It checks for GPU availability, loads the pre-trained weights (`yolov8n.pt`), configures specific hyperparameters optimized for a 4GB VRAM GPU (like early stopping `patience=20`, `workers=2` to prevent Windows multi-processing bugs, and `amp=True` mixed precision), trains the model, and evaluates the best checkpoint on validation and test images. Ultralytics disables AMP on the GTX 1650.
+* **[predict.py](predict.py)**:
   Loads the trained model (`runs/detect/train/weights/best.pt`) and performs batch inference on images inside the `test/images` directory. It outputs the detection summary and saves the visual result to `runs/detect/predict/`.
-* **[live_preview.py](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/live_preview.py)**:
+* **[live_preview.py](live_preview.py)**:
   Opens a webcam feed or camera stream, runs real-time inference using the trained weights frame-by-frame, and renders the live feed with boxes drawn over any detected anomalies. Pressing `q` closes the window.
 
 ### 📝 Reports & Documentation
-* **[dataset_validation_report.md](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/dataset_validation_report.md)**:
+* **[dataset_validation_report.md](dataset_validation_report.md)**:
   A markdown report auto-generated by `validate_dataset.py` outlining the exact metrics and health of each dataset split (train, validation, and test).
-* **[README.md](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/README.md)**:
+* **[README.md](README.md)**:
   The primary user guide detailing system requirements, step-by-step setup guides, conversion operations, training commands, evaluation metrics, and inference tasks.
-* **[README.roboflow.txt](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/README.roboflow.txt)**:
+* **[README.roboflow.txt](README.roboflow.txt)**:
   Text file generated automatically by Roboflow when exporting the dataset, noting dataset name, versions, links, and citation guidelines.
 
 ### 🏋️ Pre-trained Weights
-* **[yolov8n.pt](file:///d:/Final%20year%20project/Anomaly%20Detection%20in%20Jewellery.v1i.yolov8/yolov8n.pt)**:
+* **[yolov8n.pt](yolov8n.pt)**:
   The base neural network weights downloaded from Ultralytics. The model training process uses these pre-trained weights to speed up convergence (transfer learning) instead of learning from scratch.
 
 ---
