@@ -46,11 +46,11 @@ For a phone, install the [Iriun Windows software and phone app](https://iriun.co
 
 ## Restore or rebuild
 
-Keep both working trees with their local changes. The original GitHub frontend by itself does not include this integration. The layout is:
+The main repository includes the integrated frontend. A fresh clone has the following layout after setup and model installation.
 
     Final year project/
       AI-Powered-.../
-        frontend/               separate Git repository with React and local.test.tsx
+        frontend/               React application and local.test.tsx
         runs/detect/train/weights/best.pt
         pipeline.py             checkpoint and class validation
         inference.py            FastAPI, PyTorch, PyAV

@@ -1,94 +1,106 @@
-# AI-Powered Jewellery Defect Detection using YOLOv8
+# GemsGuard AI · Jewellery inspection with YOLOv8
 
-For the integrated GemsGuard AI application, use the [Windows startup and test guide](server/README.md).
-Spring serves the React build at http://127.0.0.1:8090/ and owns inspection data.
-The older Python-only preview commands below are independent of this application.
+GemsGuard AI helps quality-control teams find potential missing stones in jewellery photographs, videos and live camera feeds. Inspectors can review highlighted settings, save evidence and generate PDF reports on a local Windows workstation.
 
-This repository contains the complete implementation for a Computer Vision project focused on detecting jewellery defects (specifically **missing gems** on rings, necklaces, etc.) using the Ultralytics YOLOv8 architecture.
+[Run the app](#run-the-app) · [First-time setup](#first-time-setup) · [Model results](#model-results) · [Training and evaluation](#training-and-evaluation)
 
-The project is optimized to run locally on a Windows machine with GPU acceleration using an **NVIDIA GeForce GTX 1650 (4GB VRAM)**.
+![GemsGuard AI homepage with Start Inspection and Explore Product buttons beside a diamond ring with an empty setting highlighted in red](docs/images/gemsguard-web-app.png)
 
----
+*The running web app’s homepage. The red box on the ring is an illustrative example. See [model results](#model-results) for measured performance.*
 
-## Table of Contents
-1. [Dataset Information](#dataset-information)
-2. [System Specifications](#system-specifications)
-3. [Installation & Setup](#installation--setup)
-4. [Dataset Validation & Processing](#dataset-validation--processing)
-5. [Model Training](#model-training)
-6. [Model Evaluation](#model-evaluation)
-7. [Inference (Prediction)](#inference-prediction)
-8. [File Structure](#file-structure)
+## Inspect a piece
 
----
+| Mode | Try it with | What to review |
+| --- | --- | --- |
+| **Image** | A jewellery photo from [test/images](test/images) | Choose a confidence threshold, select **Detect Missing Stone** and compare each highlighted area with the piece. |
+| **Video** | The [sample inspection video](sample_jewellery_demo.mp4) | Select **Process Video** and review flagged frames in the defect gallery. |
+| **Live camera** | A laptop webcam, USB camera or smartphone through Iriun Webcam | Select **Start Camera**, then **Start Detection**. Adjust confidence as you inspect and capture snapshots for review. |
 
-## Dataset Information
-The dataset was exported via Roboflow in YOLOv8 format:
-* **Total Images**: 671 images
-* **Classes**: 1 class (`missing gem`)
-* **Split Structure**:
-  * **Train**: 537 images
-  * **Valid**: 34 images
-  * **Test**: 100 images
+**Inspectors** can revisit their own inspections and download reports. **Admins** can review all inspections, verify defects, manage accounts, check audit logs and configure automatic capture.
 
----
+> [!IMPORTANT]
+> Keep a manual inspection step. At 25% confidence, the saved model missed 113 of 155 labelled missing stones on the test set. A clear screen does not establish that every stone is present.
 
-## System Specifications
-The original project recorded this setup:
-* **OS**: Windows 11
-* **GPU**: NVIDIA GeForce GTX 1650 (4GB VRAM)
-* **NVIDIA Driver**: 555.97
-* **CUDA Driver**: 12.5 (PyTorch compiled with CUDA 12.4 support)
-* **Python Version**: 3.12.
+## Run the app
 
----
-
-## Installation & Setup
-
-See [RECOVERY.md](RECOVERY.md) for the recovered environment and fresh results.
-The figures under **Original model evaluation** below describe the previous machine.
-
-Use 64-bit Python 3.12. On the recovery machine the interpreter is installed for
-the current Windows user. From the project root in PowerShell, skip environment
-creation when `venv` already exists.
+On a configured Windows workstation, run this command in PowerShell from the repository root.
 
 ```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe" -m venv venv
-$py = ".\venv\Scripts\python.exe"
-& $py -m pip install -r requirements-win-cu124.lock --extra-index-url https://download.pytorch.org/whl/cu124
-& $py -m pip check
+.\GemsGuard.cmd
 ```
 
-For a different platform use `requirements.txt` with the appropriate PyTorch
-build. Training uses the [official YOLOv8n base checkpoint](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt)
-at the project root. It contains generic COCO classes. Jewellery inference
-requires the separately trained `runs/detect/train/weights/best.pt`.
+Open **[GemsGuard AI at 127.0.0.1:8090](http://127.0.0.1:8090/)** and select **Get Started**. Spring Boot serves the React interface and API at the same address.
 
-## Dataset Validation & Processing
+| Command | When to use it |
+| --- | --- |
+| `.\GemsGuard.cmd` | Build the frontend and backend, then start the app. |
+| `.\GemsGuard.cmd -SkipBuild` | Reuse a successful build when the source has not changed. |
+| `.\Stop-GemsGuard.cmd` | Stop local services after inspections finish. |
 
-The checked-in labels are already detection boxes. Run
-`& $py validate_dataset.py` to update the [audit](dataset_validation_report.md).
-The validator never edits labels. Training and evaluation audit the dataset and
-stage copies under `runs/data-*` so old cache files stay untouched.
-Only if importing the original polygon archive, use
-`& $py restore_and_convert.py path\to\archive.zip` and review the new
-`runs/converted` labels separately.
+## First-time setup
 
-## Model Training
+The repository includes the React frontend, Spring Boot backend, Python inference service and labelled dataset. **The trained weights are excluded from Git.** You need a trusted jewellery checkpoint or a new training run before starting the integrated app.
 
-`& $py train.py --batch 4` fine-tunes YOLOv8n at 640 px for up to 100 epochs
-with patience 20, two workers and no RAM image cache. This can take considerable
-GPU time. The GTX 1650 runs in full precision after Ultralytics checks the GPU.
-Omit `--batch` for GPU AutoBatch. New runs use distinct names such as `train2`.
-The script evaluates the new best checkpoint on both validation and test data.
+1. **Install prerequisites.** Use Git for Windows, 64-bit Python 3.12 with pip and venv, and MySQL Server 8.0. Check the expected installation paths in [tools-local.ps1](tools-local.ps1).
+2. **Prepare the environment.** Run the setup script from the project root. It installs the application dependencies, sets up JDK 21, Maven and Node.js, updates your user PATH and JAVA_HOME, and initializes a dedicated local MySQL database.
 
-## Model Evaluation
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup-local.ps1
+   ```
 
-`& $py evaluate.py` records precision, recall, mAP50, mAP50-95 and timing in
-`runs/detect/evaluate_{val,test}*/metrics.json`. Pass `--weights` to select a
-different trusted one-class checkpoint. The default is the first run's best model.
+3. **Supply the model.** Place a trusted single-class missing-gem checkpoint at `runs/detect/train/weights/best.pt`, or follow [training and evaluation](#training-and-evaluation) below. The generic `yolov8n.pt` file is only the starting point for training.
+4. **Build and create the first admin.** Reopen PowerShell in the project root. The following command builds the application and prompts for the initial admin credentials.
 
-## Inference (Prediction)
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\start-local.ps1 -Bootstrap
+   ```
+
+5. Open [Admin sign in](http://127.0.0.1:8090/login/admin), then **Manage inspectors**. Inspectors can also register through **Get Started** when public registration is enabled.
+
+See the [Windows operations guide](server/README.md) for camera setup, local storage, account management, API documentation and troubleshooting. Keep the app on a trusted local workstation.
+
+## Model results
+
+The December 2026 run trained YOLOv8n on **537 images** at 640 × 640 pixels with a batch size of four. Training stopped after 87 epochs. Epoch 67 had the highest validation mAP@50–95 and supplied the checkpoint evaluated below.
+
+| Dataset | Images | Labelled defects | Precision | Recall | mAP@50 | mAP@50–95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Validation | 34 | 37 | 93.91% | 62.16% | 74.33% | 46.87% |
+| Test | 100 | 155 | 49.12% | 23.23% | 28.12% | 13.13% |
+
+The evaluator selects a confidence threshold for each split using its F1 curve. In a separate test at **25% confidence** and **0.50 IoU**, the prediction script counted 42 correct detections, 76 false alarms and 113 misses. The web app starts at 50% confidence unless an admin changes the default.
+
+<details>
+<summary>View training losses and validation scores across all 87 epochs</summary>
+
+![YOLOv8n training losses and validation precision, recall and average precision by epoch](docs/images/training-results.png)
+
+</details>
+
+<details>
+<summary>View the test precision–recall curve</summary>
+
+![Precision versus recall for missing stones on the 100-image test split](docs/images/test-precision-recall.png)
+
+</details>
+
+The validation set is small, and similar product photographs appear across splits. Check performance on unfamiliar designs before using the detector in production. See the [full evaluation report](MODEL_EVALUATION.md), [dataset audit](dataset_validation_report.md) and [training run notes](RECOVERY.md).
+
+## Training and evaluation
+
+The dataset contains 671 images and 1,045 labelled boxes for one class, `missing gem`. For a new training run, place the [Ultralytics YOLOv8n base weights](https://github.com/ultralytics/assets/releases/download/v8.3.0/yolov8n.pt) in the repository root as `yolov8n.pt`. After environment setup, run the following commands.
+
+```powershell
+$py = ".\venv\Scripts\python.exe"
+& $py validate_dataset.py
+& $py train.py --batch 4
+```
+
+Training evaluates the best checkpoint on both validation and test data. Later runs use numbered folders such as `train2`. Check the printed checkpoint path before comparing results. To evaluate the default checkpoint again without retraining, run `& $py evaluate.py`. Add `--weights runs/detect/train2/weights/best.pt` to select a later run.
+
+### Standalone Python tools
+
+These commands use the Python environment directly. They are independent of the web app and its inspection history.
 
 ```powershell
 $py = ".\venv\Scripts\python.exe"
@@ -98,78 +110,14 @@ $py = ".\venv\Scripts\python.exe"
 & $py live_preview.py 0 --headless --frames 10
 ```
 
-Omit `--headless` to open the preview and press `q` to quit. Use
-`--weights runs/detect/train2/weights/best.pt` to select a later run.
-The image commands save annotated outputs under `runs/detect`. A negative
-prediction does not certify a piece as defect-free.
+Image predictions are saved under `runs/detect/`. Omit `--headless` to open the live preview and press **Q** to quit. The older Python-only web preview remains available through `run_web_app.bat` on port 8080.
 
-### Original model evaluation (historical only)
-Training was completed in **69 epochs** (early stopping triggered as no improvement was observed after epoch 49).
+## Project structure
 
-### Final Validation Metrics:
-* **Precision**: `0.8964` (89.64%)
-* **Recall**: `0.5676` (56.76%)
-* **mAP@50**: `0.6553` (65.53%)
-* **mAP@50-95**: `0.4572` (45.72%)
-* **Inference Speed**: `9.5ms preprocess + preprocess/postprocess per image`
-
-All metrics plots, confusion matrices, and training logs are saved automatically in the run outputs directory:
-`runs/detect/train/`
-* `results.png` (displays losses and accuracy metrics across epochs)
-* `confusion_matrix.png` (confusion matrix of classes)
-* `BoxPR_curve.png` / `BoxF1_curve.png` (precision-recall and F1 confidence curves)
-* `val_batch0_pred.jpg` (visual predictions on the validation set)
-
----
-
----
-
-## Multi-Modal Interactive Web Application
-
-An interactive web application is included to run real-time AI jewellery anomaly inspection across **three modes**:
-1. **📸 Image Inspection**: Drag-and-drop / paste macro photographs or pick from preloaded test dataset samples with side-by-side comparison, defect bounding boxes, and CSV breakdown.
-2. **🎬 Video Inspection**: Upload video files (`.mp4`, `.avi`, `.mov`, `.webm`, `.mkv`) or test the 1-click preloaded demo clip (`sample_jewellery_demo.mp4`). Features synchronized dual video playback (Original vs YOLOv8 Annotated), real-time progress bar, interactive defect timestamp jump-markers, and downloadable annotated MP4 videos.
-3. **🔴 Live Camera Feed**: Real-time continuous defect detection via Browser Webcam (or Server USB Camera). Features a live dynamically adjustable confidence score slider that updates detection thresholds in real time, audible anomaly alert chime, live FPS and inference latency monitors, and instant snapshot capture.
-
-### Running the Web Application:
-* **Double-click batch runner**:
-  ```cmd
-  run_web_app.bat
-  ```
-* **Or run from PowerShell/terminal**:
-  ```powershell
-  .\venv\Scripts\python.exe web_app.py 8080
-  ```
-* Open your browser at: **`http://localhost:8080`**
-
----
-
-## File Structure
-```text
-Anomaly Detection in Jewellery.v1i.yolov8/
-│
-├── train/                  # Training set (images and labels)
-├── valid/                  # Validation set (images and labels)
-├── test/                   # Test set (images and labels)
-│
-├── venv/                   # Python 3.12 Virtual Environment
-│
-├── data.yaml               # YOLOv8 dataset configuration file
-├── requirements.txt        # PIP dependencies
-│
-├── restore_and_convert.py  # Script converting polygon labels to bounding boxes
-├── validate_dataset.py     # Script checking dataset integrity and generating report
-├── train.py                # Script training YOLOv8 Nano on GPU
-├── predict.py              # Script performing inference on the test split
-│
-├── dataset_validation_report.md # Markdown report detailing dataset status
-│
-└── runs/
-    └── detect/
-        ├── train/          # Training outputs (weights, plots, csv logs)
-        │   └── weights/
-        │       ├── best.pt # Best weights (to be used for deployment)
-        │       └── last.pt # Last epoch weights
-        │
-        └── predict/        # Visualization of predictions on the test split
-```
+| Component | Responsibility |
+| --- | --- |
+| [frontend/](frontend/) | React and TypeScript interface for inspections, history, dashboards and reports |
+| [server/](server/) | Spring Boot API, authentication, MySQL records and PDF generation |
+| [inference.py](inference.py) and [pipeline.py](pipeline.py) | FastAPI inference service, checkpoint validation and YOLOv8 detection |
+| [train.py](train.py) and [evaluate.py](evaluate.py) | Model training, validation and testing |
+| [data.yaml](data.yaml) | Dataset configuration for [training](train/), [validation](valid/) and [testing](test/) |
